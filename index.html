@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sıfırdan Açan Parlak Çiçek</title>
+    <style>
+        :root {
+            /* Referans görseline benzer renk paleti */
+            --stem-base: #102e21; /* Koyu yeşil sap tabanı */
+            --leaf-bright: #3f7d20; /* Parlak yeşil yaprak ucu */
+            --flower-base: #ffc8dd; /* Pembe gonca tabanı */
+            --flower-petal: #ff6b8e; /* Ana petal rengi */
+            --pollen-center: #ffd93a; /* Polen sarısı */
+            --bg-color: #030303; /* Çok koyu arka plan */
+            --aura-color: #ffd93a; /* Çiçeğin çevresindeki aura (sarımsı parıltı) */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            flex-direction: column;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Ana Konteyner - Çiçeklerin hepsini içerir */
+        .flower-cluster {
+            position: relative;
+            width: 200px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Hepsi tabanda başlar */
+        }
+
+        /* --- SAP VE YAPRAKLAR --- */
+        .stem-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Tabandan başlama */
+        }
+
+        .main-stem {
+            position: absolute;
+            width: 8px;
+            background: linear-gradient(to top, #081a13 0%, var(--stem-base) 100%);
+            border-radius: 4px;
+            z-index: 1;
+            
+            /* SIFIRDAN BÜYÜME ANİMASYONU */
+            height: 0; /* Başlangıç */
+            animation: growStem 2s ease-out forwards;
+            animation-delay: 0.5s;
+        }
+
+        .leaf-cluster {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 0; /* Başlangıç */
+            height: 35px;
+            background: linear-gradient(135deg, var(--leaf-bright) 0%, var(--stem-base) 100%);
+            border-radius: 50% 0 50% 0; /* Geometrik yaprak şekli */
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform-origin: bottom center;
+        }
+
+        /* Sol Yapraklar */
+        .leaf.left { left: 40%; transform: rotate(-15deg); }
+        .leaf.left.top { bottom: 250px; animation: growLeafLeft 1.2s ease-out forwards 2s; }
+        .leaf.left.mid { bottom: 180px; animation: growLeafLeft 1.2s ease-out forwards 1.7s; }
+        .leaf.left.low { bottom: 120px; animation: growLeafLeft 1.2s ease-out forwards 1.4s; }
+
+        /* Sağ Yapraklar */
+        .leaf.right { right: 40%; transform: rotate(195deg); border-radius: 0 50% 0 50%; }
+        .leaf.right.top { bottom: 210px; animation: growLeafRight 1.2s ease-out forwards 1.8s; }
+        .leaf.right.low { bottom: 140px; animation: growLeafRight 1.2s ease-out forwards 1.5s; }
+
+
+        /* --- ÇİÇEKLER (ÜÇLÜ YAPI) --- */
+        .flowers-group {
+            position: absolute;
+            bottom: 300px; /* Sapın bittiği yer */
+            width: 150px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        /* Her bir çiçeğin kapsayıcısı */
+        .flower-individual {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            transform-origin: bottom center;
+            opacity: 0; /* Başlangıç */
+        }
+
+        /* Konumlandırma */
+        .flower-individual.center { bottom: 60px; scale: 1.1; animation: fadeInFlower 1s ease-out forwards 3s; }
+        .flower-individual.left { left: 15px; bottom: 30px; animation: fadeInFlower 1s ease-out forwards 3.3s; }
+        .flower-individual.right { right: 15px; bottom: 30px; animation: fadeInFlower 1s ease-out forwards 3.6s; }
+
+
+        /* Çiçek Yaprakları */
+        .petal-group {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-origin: bottom center;
+        }
+
+        .petal {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, var(--flower-base) 0%, var(--flower-petal) 100%);
+            border-radius: 50% 50% 10% 10%; /* Geometrik taç yaprak */
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+            transform-origin: bottom center;
+        }
+
+        /* Çiçeğin iç parıltısı */
+        .pollen {
+            position: absolute;
+            bottom: 30%;
+            width: 20px;
+            height: 20px;
+            background-color: var(--pollen-center);
+            border-radius: 50%;
+            box-shadow: 0 0 20px 5px var(--pollen-center); /* Parlama */
+            z-index: 15;
+            opacity: 0;
+            animation: fadeInPollen 1s ease-out forwards 4s;
+        }
+
+        /* Aura (Sarımsı Parlama) */
+        .aura-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(255,217,58,0.5) 0%, rgba(255,217,58,0) 70%);
+            border-radius: 50%;
+            z-index: 5;
+            opacity: 0;
+            animation: fadeInAura 1.5s ease-out forwards 4s;
+        }
+
+
+        /* --- ANİMASYON KEYFRAMES --- */
+
+        /* 1. Sapın aşağıdan yukarı uzaması */
+        @keyframes growStem {
+            to { height: 320px; }
+        }
+
+        /* 2. Yaprakların çıkması */
+        @keyframes growLeafLeft {
+            to { width: 45px; opacity: 1; transform: rotate(-15deg); }
+        }
+        @keyframes growLeafRight {
+            to { width: 45px; opacity: 1; transform: rotate(195deg); }
+        }
+
+        /* 3. Çiçeklerin belirmesi */
+        @keyframes fadeInFlower {
+            to { opacity: 1; }
+        }
+
+        /* 4. Polen ve Aura Parlaması */
+        @keyframes fadeInPollen {
+            to { opacity: 1; }
+        }
+        @keyframes fadeInAura {
+            to { opacity: 0.8; }
+        }
+
+        /* 5. Son Mesaj */
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .final-message {
+            margin-top: 50px;
+            text-align: center;
+            color: #f1faee;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 2s ease-out forwards 5.5s;
+        }
+
+        .final-message h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--flower-petal);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flower-cluster">
+        <div class="stem-container">
+            <div class="main-stem"></div>
+            <div class="leaf-cluster">
+                <div class="leaf left top"></div>
+                <div class="leaf left mid"></div>
+                <div class="leaf left low"></div>
+                <div class="leaf right top"></div>
+                <div class="leaf right low"></div>
+            </div>
+        </div>
+
+        <div class="flowers-group">
+            <div class="aura-glow"></div> <div class="flower-individual center">
+                <div class="pollen"></div>
+                <div class="petal-group">
+                    <div class="petal"></div>
+                </div>
+            </div>
+
+            <div class="flower-individual left">
+                <div class="pollen"></div>
+                <div class="petal-group">
+                    <div class="petal"></div>
+                </div>
+            </div>
+
+            <div class="flower-individual right">
+                <div class="pollen"></div>
+                <div class="petal-group">
+                    <div class="petal"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="final-message">
+        <h1>Sana Özel Bir Mucize ❤️</h1>
+        <p>Tıpkı bu parıltılı çiçekler gibi, her anımız ışık saçsın.</p>
+    </div>
+
+</body>
+</html>
